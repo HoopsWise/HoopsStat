@@ -1,6 +1,19 @@
 import pandas as pd, numpy as np, json, math
 CONF={1:'America East',2:'ACC',3:'Atlantic 10',4:'Big East',5:'Big Sky',6:'Big South',7:'Big Ten',8:'Big 12',9:'Big West',10:'CAA',11:'CUSA',12:'Ivy',13:'MAAC',14:'MAC',16:'MEAC',18:'MVC',19:'NEC',20:'OVC',21:'Pac-12',22:'Patriot',23:'SEC',24:'SoCon',25:'Southland',26:'SWAC',27:'Sun Belt',29:'WCC',30:'UAC',44:'Mountain West',45:'Horizon',46:'ASUN',47:'Summit',49:'Summit',62:'American'}
 D='data/'
+# conference logos aren't in the data: try likely file names and keep only the ones that exist
+SLUGS={'ACC':'acc','America East':'america_east','American':'american','ASUN':'atlantic_sun asun','Atlantic 10':'atlantic_10','Big 12':'big_12','Big East':'big_east','Big Sky':'big_sky','Big South':'big_south','Big Ten':'big_ten','Big West':'big_west','CAA':'caa colonial','CUSA':'conference_usa','Horizon':'horizon','Ivy':'ivy','MAAC':'maac metro_atlantic','MAC':'mid_american mac','MEAC':'meac','Mountain West':'mountain_west','MVC':'missouri_valley mvc','NEC':'northeast nec','OVC':'ohio_valley','Pac-12':'pac_12','Patriot':'patriot','SEC':'sec','SoCon':'southern','Southland':'southland','Summit':'summit summit_league','Sun Belt':'sun_belt','SWAC':'swac','UAC':'uac wac','WCC':'wcc west_coast'}
+def find_conf_logos():
+    import urllib.request
+    found={}
+    for name,slugs in SLUGS.items():
+        for slug in slugs.split():
+            url=f'https://a.espncdn.com/i/teamlogos/ncaa_conf/500/{slug}.png'
+            try:
+                urllib.request.urlopen(urllib.request.Request(url,method='HEAD'),timeout=10); found[name]=url; break
+            except Exception: pass
+    print('conference logos found:',len(found),'missing:',sorted(set(SLUGS)-set(found)))
+    return found
 import os, urllib.request, time
 os.makedirs('data',exist_ok=True); os.makedirs('site',exist_ok=True)
 BASE='https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_'
@@ -16,11 +29,14 @@ for g,s_ in [('mens','mbb'),('womens','wbb')]:
     for name,tail in [('pbp','pbp/play_by_play_2027'),('player','player_boxscores/player_box_2027'),('team','team_boxscores/team_box_2027'),('sched',f'schedules/{s_}_schedule_2027'),('rosters','rosters/rosters_2027')]:
         fetch(b+tail+'.parquet',f'data/{g}_{name}.parquet')
 def r(x,n=1): return None if x is None or not np.isfinite(x) else round(float(x),n)
+CONF_LOGOS=find_conf_logos()
 for g in ['mens','womens']:
     s=pd.read_parquet(D+g+'_sched.parquet')
     a=pd.concat([s[[h+'_id',h+'_location',h+'_conference_id']].set_axis(['id','n','c'],axis=1) for h in ['home','away']]).dropna()
     a['id']=a.id.astype(int)
     tm=a.groupby('id').agg(n=('n','first'),c=('c',lambda x:int(x.mode().iat[0])))
+    lg_=pd.concat([s[[h+'_id',h+'_logo']].set_axis(['id','l'],axis=1) for h in ['home','away']]).dropna()
+    logos={int(i):u for i,u in zip(lg_.id,lg_.l)}
     ids=list(tm.index); ix={t:i for i,t in enumerate(ids)}; N=len(ids)
     confs=sorted(tm.c.unique()); C=len(confs); ci=np.array([confs.index(c) for c in tm.c])
     neutral={int(k):bool(v) for k,v in zip(s.game_id,s.neutral_site)}
@@ -148,7 +164,7 @@ for g in ['mens','womens']:
         v50=[a_ for a_ in lg_ if isinstance(a_[1],int) and a_[1] in top50]
         teams.append(dict(i=i,n=tm.n[tid],c=CONF.get(tm.c[tid],'Other'),rk=rank[i],w=w,l=l,w50=sum(a_[3]>a_[4] for a_ in v50),l50=sum(a_[3]<a_[4] for a_ in v50),
           net=r(net[i]),o=r(mu+O[i]),d=r(mu-Df[i]),pace=r(pace[i]),sos=r(sos[i]),p25=r(100*vs25[i]),
-          fo=[r(f_.get(tid,np.nan)) for f_ in fo],fd=[r(f_.get(tid,np.nan)) for f_ in fd],g=lg_,sz=tz.get(tid),sc=tc.get(tid,[]),col=colors.get(tid),dz=dz.get(tid),dc=dc.get(tid,[])))
+          fo=[r(f_.get(tid,np.nan)) for f_ in fo],fd=[r(f_.get(tid,np.nan)) for f_ in fd],g=lg_,sz=tz.get(tid),sc=tc.get(tid,[]),col=colors.get(tid),logo=logos.get(tid),dz=dz.get(tid),dc=dc.get(tid,[])))
     pl=p.sort_values('game_date'); logmap={}
     for x in pl.itertuples():
         o=ix.get(x.opponent_team_id)
@@ -168,7 +184,7 @@ for g in ['mens','womens']:
     qq=q[q.qual]
     pavg=[r((qq.minutes/qq.gp).mean()),r((qq.points/qq.gp).mean()),r((qq.rebounds/qq.gp).mean()),r((qq.assists/qq.gp).mean()),r((qq.steals/qq.gp).mean()),r((qq.blocks/qq.gp).mean()),r((qq.turnovers/qq.gp).mean()),r(50*q.points.sum()/(q.field_goals_attempted+.475*q.free_throws_attempted).sum())]
     assert t.game_id.nunique()>=2500 and len(teams)>=340, f'{g}: data looks incomplete, keeping the old site'
-    meta=dict(mu=r(mu),hfa=r(2*hfa*lgpace/100),sig=r(sig),mae=r(mae),acc=r(100*acc),ntest=ntest,pace=r(lgpace),lg=[r(v) for v in lg],lz=[[int(a_),int(b_)] for a_,b_ in zip(lz['size'],lz['sum'])],pavg=pavg,
+    meta=dict(clogo=CONF_LOGOS,mu=r(mu),hfa=r(2*hfa*lgpace/100),sig=r(sig),mae=r(mae),acc=r(100*acc),ntest=ntest,pace=r(lgpace),lg=[r(v) for v in lg],lz=[[int(a_),int(b_)] for a_,b_ in zip(lz['size'],lz['sum'])],pavg=pavg,
       through=str(t.game_date.max())[:10],games=int(t.game_id.nunique()),shots=len(sh),nteams=len(teams),nplayers=len(players))
     js=json.dumps(dict(meta=meta,teams=teams,players=players),separators=(',',':'),default=lambda o:o.item())
     open(f'site/{g}.json','w').write(js)

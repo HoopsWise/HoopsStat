@@ -55,4 +55,4 @@ Then open http://localhost:8000.
 
 ## License
 
-No license is granted. All rights to this project's code and design are reserved by its owner. Game data and school names belong to their respective owners.
+No license is granted. All rights to this project's code and design are reserved by its owner. Game data, school names and team and conference logos belong to their respective owners. Logos load from ESPN and are used only to identify teams.

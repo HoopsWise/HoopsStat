@@ -17,6 +17,10 @@ th,td{padding:9px 11px}td.stick{white-space:normal;min-width:110px}
 #main tr:has(td a):hover td{background:color-mix(in srgb,var(--acc) 12%,var(--card));cursor:pointer}
 button{transition:transform .1s,border-color .15s}button:hover{border-color:var(--fg)}button:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.mono{position:relative}
+.mono img,.badge img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;border-radius:inherit;padding:2px;box-sizing:border-box}
+.badge{position:relative}.banner .badge{width:64px;height:64px}
+.clogo{width:20px;height:20px;object-fit:contain;background:#fff;border-radius:4px;padding:1px;vertical-align:middle;margin-right:5px}
 </style>
 <title>HoopsWise</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxNDIxM2QiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMyIgZmlsbD0iI2YwN2MyMiIvPjxwYXRoIGQ9Ik05IDMyaDQ2TTMyIDl2NDZNMTYgMTZjOSA4IDkgMjQgMCAzMk00OCAxNmMtOSA4LTkgMjQgMCAzMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTQyMTNkIiBzdHJva2Utd2lkdGg9IjIiLz48ZyBmaWxsPSIjZmZmIiBzdHJva2U9IiMxNDIxM2QiIHN0cm9rZS13aWR0aD0iMiI+PHJlY3QgeD0iMTkiIHk9IjM2IiB3aWR0aD0iOCIgaGVpZ2h0PSIxMiIgcng9IjEuNSIvPjxyZWN0IHg9IjI4IiB5PSIyOCIgd2lkdGg9IjgiIGhlaWdodD0iMjAiIHJ4PSIxLjUiLz48cmVjdCB4PSIzNyIgeT0iMTkiIHdpZHRoPSI4IiBoZWlnaHQ9IjI5IiByeD0iMS41Ii8+PC9nPjwvc3ZnPg==">
@@ -100,7 +104,10 @@ const tkey=(t,g=G)=>g[0]+'|t|'+t.n, pkey=(d,p,g=G)=>g[0]+'|p|'+p.n+'|'+d.T[p.t].
 const hex=t=>'#'+(/^[0-9a-f]{6}$/i.test(t.col||'')?t.col:'555f70');
 const ink=t=>{const n=parseInt(hex(t).slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)>150?'#111':'#fff'};
 const initials=n=>{const w=n.replace(/[^A-Za-z&\s-]/g,'').split(/[\s-]+/).filter(Boolean);return (w.length>1?w.map(x=>x[0]).join(''):n.slice(0,3)).slice(0,3).toUpperCase()};
-const mono=t=>`<span class="mono" style="background:${hex(t)};color:${ink(t)}" aria-hidden="true">${esc(initials(t.n))}</span>`;
+/* only ESPN's image host; a failed image removes itself and the initials show */
+const img=(u,cls='')=>/^https:\/\/a\.espncdn\.com\/[\w\/.-]+$/.test(u||'')?`<img class="${cls}" src="${u}" alt="" loading="lazy" onerror="this.remove()">`:'';
+const conf=(d,c)=>img(d.meta.clogo?.[c],'clogo')+esc(c);
+const mono=t=>`<span class="mono" style="background:${hex(t)};color:${ink(t)}" aria-hidden="true">${esc(initials(t.n))}${img(t.logo)}</span>`;
 const tl=(t,g=G)=>`${mono(t)}<a href="#${g[0]}-team-${t.i}">${esc(t.n)}</a>`;
 const pl=(p,g=G)=>`<a href="#${g[0]}-player-${p.id}">${esc(p.n)}</a>`;
 const star=k=>`<button class="star" data-fav="${esc(k)}" aria-pressed="false" style="background:none;color:inherit" aria-label="${isFav(k)?'Remove from':'Add to'} saved">${isFav(k)?'★':'☆'}</button>`;
@@ -137,7 +144,7 @@ function teams(d){
    {h:'Rating',k:'net',tip:'Points per 100 possessions better than an average D1 team',f:t=>sg(t.net)},
    {h:'W-L',f:t=>t.w+'-'+t.l},{h:'Last 5',f:t=>`<span class="form">${last5(t)}</span>`},
    {h:'Schedule',k:'sos',f:t=>sg(t.sos)},{h:'Win % vs top 25',k:'p25',f:t=>f(t.p25,0)+'%'},
-   {h:'vs top 50',f:t=>t.w50+'-'+t.l50},{h:'Offense',k:'o',f:t=>f(t.o)},{h:'Defense',k:'d',tip:'Points allowed per 100; lower is better',f:t=>f(t.d)},{h:'Tempo',k:'pace',f:t=>f(t.pace)},{h:'Conf',l:1,f:t=>t.c}],r.slice(0,ui.n))+more(r);
+   {h:'vs top 50',f:t=>t.w50+'-'+t.l50},{h:'Offense',k:'o',f:t=>f(t.o)},{h:'Defense',k:'d',tip:'Points allowed per 100; lower is better',f:t=>f(t.d)},{h:'Tempo',k:'pace',f:t=>f(t.pace)},{h:'Conf',l:1,f:t=>conf(d,t.c)}],r.slice(0,ui.n))+more(r);
  });
 }
 const playerCols=d=>[{h:'Player',l:1,stick:1,k:'n',f:p=>pl(p)},{h:'Team',l:1,f:p=>tl(d.T[p.t])},{h:'Value',k:'val',f:p=>sg(p.val)},{h:'Off',k:'o',f:p=>sg(p.o)},{h:'Def',k:'d',f:p=>sg(p.d)},{h:'Pts added',k:'add',f:p=>sg(p.add)},{h:'Min',k:'min',f:p=>f(p.min)},{h:'PPG',k:'pts',f:p=>f(p.pts)},{h:'REB',k:'reb',f:p=>f(p.reb)},{h:'AST',k:'ast',f:p=>f(p.ast)},{h:'TS%',k:'ts',f:p=>f(p.ts)}];
@@ -197,7 +204,7 @@ const banner=(t,mid,info,k)=>`<div class="banner" style="background:${hex(t)};co
 function team(d,i){
  const t=d.T[i];if(!t)return teams(d);
  const ro=d.players.filter(p=>p.t==i).sort((a,b)=>b.min*b.gp-a.min*a.gp),m=d.meta;
- $('#main').innerHTML=banner(t,esc(initials(t.n)),`<h2>${esc(t.n)}</h2><div>No. ${t.rk} of ${m.nteams} · ${t.c} · ${t.w}-${t.l}</div>`,tkey(t))+
+ $('#main').innerHTML=banner(t,esc(initials(t.n))+img(t.logo),`<h2>${esc(t.n)}</h2><div>No. ${t.rk} of ${m.nteams} · ${conf(d,t.c)} · ${t.w}-${t.l}</div>`,tkey(t))+
  `<p class="form">Last 5: ${last5(t)}</p><div class="tiles">${[['net',sg(t.net),'Rating vs average D1'],['o',f(t.o),'Offense (D1 avg '+m.mu+')'],['d',f(t.d),'Defense, lower is better',1],['sos',sg(t.sos),'Schedule strength'],['p25',f(t.p25,0)+'%','Win chance vs a top-25 team']].map(([k,v,l,low])=>ranked(v,l,t[k],d.teams.map(x=>x[k]),low)).join('')}${tile(t.w50+'-'+t.l50,'Record vs top 50')}</div>
  <h3>Four factors (raw, not schedule adjusted)</h3>`+
  table([{h:'Stat',l:1,stick:1,f:k=>FF[k]},{h:'Team',f:k=>f(t.fo[k])},{h:'Opponents',f:k=>f(t.fd[k])},{h:'D1 average',f:k=>f(m.lg[k])}],[0,1,2,3,4])+
@@ -220,7 +227,7 @@ async function player(d,i){
  let recent='';
  if(logs?.length){const l=logs.slice(-5),av=k=>l.reduce((s,x)=>s+x[k],0)/l.length;
   recent=`<h3>Last ${l.length} games</h3><div class="tiles">${[['Points',6,p.pts],['Rebounds',7,p.reb],['Assists',8,p.ast]].map(([n,k,s])=>tile(f(av(k)),`${n} (season ${f(s)})`)).join('')}</div>`}
- $('#main').innerHTML=banner(t,esc(jer??'–'),`<h2>${esc(p.n)}</h2><div><a href="#${g[0]}-team-${t.i}">${esc(t.n)}</a> · ${t.c}</div>`,pkey(d,p))+
+ $('#main').innerHTML=banner(t,esc(jer??'–'),`<h2>${esc(p.n)}</h2><div>${mono(t)}<a href="#${g[0]}-team-${t.i}">${esc(t.n)}</a> · ${conf(d,t.c)}</div>`,pkey(d,p))+
  `<p class="mut">${info.map(x=>x[0]+': '+esc(x[1])).join(' · ')}</p>
  <div class="bar"><button data-h="${g[0]}-compare-${i}">Compare</button>${link&&link.startsWith('https://www.espn.com/')?`<a href="${esc(link)}" target="_blank" rel="noopener">ESPN profile</a>`:''}</div>
  <p class="mut">${p.rk?'No. '+p.rk+' of '+d.nq+' ranked players':'Not ranked (too few minutes)'} · ${p.gp} games</p>
@@ -277,7 +284,7 @@ function about(d){const m=d.meta;
  <h3>Back-test</h3><p>Trained only on earlier games, the model picked the winner in ${m.acc}% of ${m.ntest} games from Dec 1 on. The average margin miss was ${m.mae} points. Settings were chosen on these same games, so expect slightly worse on new ones.</p>
  <h3>Player value</h3><p>A custom box-score formula, not an official metric. It credits efficiency, shot volume, assists, offensive rebounds, steals, blocks and defensive rebounds, and charges turnovers and fouls. It adjusts for opponents and team defense, and shrinks players with few minutes. It misses screens, positioning and on-ball defense, and tends to favor efficient big players.</p>
  <h3>Limits</h3><p>Teams with weak schedules may be rated too high, especially early in the season. No prior-season information is used. Non-D1 games count in records and player stats but not team ratings.</p>
- <h3>Data</h3><p>Play-by-play, box scores, rosters and schedules from the <a href="https://github.com/sportsdataverse/sportsdataverse-data">SportsDataverse</a> releases, built from ESPN feeds. Shot locations are approximate. Badges are initials, not official logos.</p>`;
+ <h3>Data</h3><p>Play-by-play, box scores, rosters and schedules from the <a href="https://github.com/sportsdataverse/sportsdataverse-data">SportsDataverse</a> releases, built from ESPN feeds. Shot locations are approximate. Team and conference logos load from ESPN and belong to their owners.</p>`;
 }
 const V=[['teams','Teams'],['players','Players'],['leaders','Leaders'],['awards','Awards'],['compare','Compare'],['matchup','Matchup'],['saved','Saved'],['about','Method']];
 const views={teams,players,leaders,awards,compare,matchup,saved,about,team,player};
