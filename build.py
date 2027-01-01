@@ -113,8 +113,21 @@ for g in ['mens','womens']:
     q=q.join(info).reset_index()
     V=tot.team_score/tot.poss
     tsa=q.field_goals_attempted+.475*q.free_throws_attempted
-    off=q.points-V*tsa+0.15*tsa+0.5*q.assists-V*q.turnovers+0.7*V*q.offensive_rebounds
-    de=V*q.steals+0.7*V*q.blocks+0.3*V*q.defensive_rebounds-0.25*q.fouls
+    off=q.points-V*tsa+0.2*tsa+0.6*q.assists-V*q.turnovers+0.575*V*q.offensive_rebounds
+    de=1.1*V*q.steals+0.575*V*q.blocks+0.225*V*q.defensive_rebounds-0.25*q.fouls
+    # creation, shooting gravity and teammate spacing
+    mk=pd.read_parquet(D+g+'_pbp.parquet',columns=['is_field_goal','is_made_shot','is_assisted','shooter_player_id','team_id'])
+    mk=mk[(mk.is_field_goal==True)&(mk.is_made_shot==True)&(mk.is_assisted!=True)&mk.shooter_player_id.notna()]
+    un=mk.groupby([mk.shooter_player_id.astype(int),mk.team_id.astype(int)]).size().to_dict()
+    q['unast']=[min(un.get((a_,b_),0),m_) for a_,b_,m_ in zip(q.athlete_id,q.team_id,q.field_goals_made)]
+    lg3=q.three_point_field_goals_made.sum()/q.three_point_field_goals_attempted.sum()
+    p3=(q.three_point_field_goals_made+50*lg3)/(q.three_point_field_goals_attempted+50)
+    space=q.three_point_field_goals_attempted*(p3-(lg3-.04))
+    create=q.unast-q.unast.sum()/q.field_goals_made.sum()*q.field_goals_made
+    mate=(space.groupby(q.team_id).transform('sum')-space)/(q.pp.groupby(q.team_id).transform('sum')-q.pp).clip(lower=1)
+    off=off+0.3*space+0.25*create-0.5*(mate-space.sum()/q.pp.sum())*q.pp
+    q['unp']=100*q.unast/q.field_goals_made.where(q.field_goals_made>0)
+    q['space']=100*(space/q.pp-space.sum()/q.pp.sum())
     for name,v in [('o',off),('d',de)]:
         avg=v.sum()/q.pp.sum(); q[name]=100*(v/q.pp-avg)
     ti=q.team_id.map(ix)
@@ -151,7 +164,7 @@ for g in ['mens','womens']:
     logs={}
     for row in t[t.team_id.isin(ix)].sort_values('game_date').itertuples():
         o=row.opponent_team_id; oi=ix.get(o)
-        logs.setdefault(row.team_id,[]).append([str(row.game_date)[5:10],oi if oi is not None else row.opponent_team_location,row.loc,int(row.team_score),int(row.opponent_team_score)])
+        logs.setdefault(row.team_id,[]).append([str(row.game_date)[5:10],oi if oi is not None else row.opponent_team_location,row.loc,int(row.team_score),int(row.opponent_team_score),int(row.game_id)])
     ro=pd.read_parquet(D+g+'_rosters.parquet').drop_duplicates(['athlete_id','team_id'])
     txt=lambda v:None if v is None or (isinstance(v,float) and not np.isfinite(v)) or v=='' else str(v)
     bio={(int(x.athlete_id),int(x.team_id)):x for x in ro.itertuples()}
@@ -168,7 +181,7 @@ for g in ['mens','womens']:
     pl=p.sort_values('game_date'); logmap={}
     for x in pl.itertuples():
         o=ix.get(x.opponent_team_id)
-        logmap.setdefault((x.athlete_id,x.team_id),[]).append([str(x.game_date)[5:10],o if o is not None else x.opponent_team_location,neutral.get(x.game_id) and 'n' or ('' if x.home_away=='home' else 'at'),int(x.team_score),int(x.opponent_team_score)]+[int(v) if pd.notna(v) else 0 for v in (x.minutes,x.points,x.rebounds,x.assists,x.steals,x.blocks,x.turnovers,x.field_goals_made,x.field_goals_attempted,x.three_point_field_goals_made,x.three_point_field_goals_attempted,x.free_throws_made,x.free_throws_attempted)])
+        logmap.setdefault((x.athlete_id,x.team_id),[]).append([str(x.game_date)[5:10],o if o is not None else x.opponent_team_location,neutral.get(x.game_id) and 'n' or ('' if x.home_away=='home' else 'at'),int(x.team_score),int(x.opponent_team_score)]+[int(v) if pd.notna(v) else 0 for v in (x.minutes,x.points,x.rebounds,x.assists,x.steals,x.blocks,x.turnovers,x.field_goals_made,x.field_goals_attempted,x.three_point_field_goals_made,x.three_point_field_goals_attempted,x.free_throws_made,x.free_throws_attempted)]+[int(x.game_id)])
     logs_out=[]; extra=[]
     players=[]
     for row in q.itertuples():
@@ -176,11 +189,31 @@ for g in ['mens','womens']:
         players.append([row.athlete_display_name,ix[row.team_id],row.athlete_position_abbreviation or '',row.gp,r(row.minutes/row.gp),
           r(row.points/row.gp),r(row.rebounds/row.gp),r(row.assists/row.gp),r(row.steals/row.gp),r(row.blocks/row.gp),r(row.turnovers/row.gp),
           r(50*row.points/tsa_ if tsa_ else np.nan),int(row.field_goals_made),int(row.field_goals_attempted),int(row.three_point_field_goals_made),int(row.three_point_field_goals_attempted),int(row.free_throws_made),int(row.free_throws_attempted),
-          r(row.o),r(row.d),r(row.val),r(row.pts_added),int(row.qual),pz.get(key),pc.get(key,[])])
+          r(row.o),r(row.d),r(row.val),r(row.pts_added),int(row.qual),pz.get(key),pc.get(key,[]),r(row.unp),r(row.space),max(0,int(teamg.get(row.team_id,row.gp))-int(row.gp))])
         b_=bio.get((row.athlete_id,row.team_id))
         j=txt(row.athlete_jersey)
         extra.append([txt(b_.height),None if not (b_.weight==b_.weight and b_.weight) else int(float(str(b_.weight).split()[0])),txt(b_.experience_display_value),', '.join(v for v in [txt(b_.birth_place_city),txt(b_.birth_place_state) or txt(b_.birth_place_country)] if v) or None,txt(b_.link_web),txt(b_.jersey) or j] if b_ is not None else [None,None,None,None,None,j])
         logs_out.append(logmap.get((row.athlete_id,row.team_id),[]))
+    # box scores with each player's shots, one record per game
+    pix={(a_,b_):k for k,(a_,b_) in enumerate(zip(q.athlete_id,q.team_id))}
+    bx=pd.read_parquet(D+g+'_player.parquet').drop_duplicates(['game_id','athlete_id'])
+    bx=bx[(bx.did_not_play!=True)&(bx.minutes>0)&bx.athlete_id.notna()]
+    shx=sh[sh.shooter_player_id.notna()]
+    got={}
+    for x in zip(shx.game_id,shx.shooter_player_id,shx.coordinate_x_raw,shx.coordinate_y_raw,shx.made,shx.shot_value):
+        got.setdefault((int(x[0]),int(x[1])),[]).append(((int(round(x[3]))+5)*51+int(round(x[2])))*4+2*int(x[4])+int(x[5]==3))
+    num=lambda v:int(v) if pd.notna(v) else 0
+    cols=['minutes','points','rebounds','offensive_rebounds','assists','steals','blocks','turnovers','fouls','field_goals_made','field_goals_attempted','three_point_field_goals_made','three_point_field_goals_attempted','free_throws_made','free_throws_attempted']
+    rows={}
+    for x in bx.to_dict('records'):
+        gm,a_,t_=int(x['game_id']),int(x['athlete_id']),int(x['team_id'])
+        rows.setdefault((gm,t_),[]).append([pix.get((a_,t_),-1),x['athlete_display_name'],int(x.get('starter')==True)]+[num(x[c]) for c in cols]+[got.get((gm,a_),[])])
+    box={}
+    for x in t[t.team_id.isin(ix)|t.opponent_team_id.isin(ix)].to_dict('records'):
+        gm,t_=int(x['game_id']),int(x['team_id'])
+        b_=box.setdefault(gm,[str(x['game_date'])[:10],int(bool(neutral.get(gm))),[]])
+        side=[ix.get(t_,x.get('team_location')),int(x['team_score']),sorted(rows.get((gm,t_),[]),key=lambda z:(-z[2],-z[3]))]
+        b_[2].insert(0 if x['team_home_away']=='away' else len(b_[2]),side)
     qq=q[q.qual]
     pavg=[r((qq.minutes/qq.gp).mean()),r((qq.points/qq.gp).mean()),r((qq.rebounds/qq.gp).mean()),r((qq.assists/qq.gp).mean()),r((qq.steals/qq.gp).mean()),r((qq.blocks/qq.gp).mean()),r((qq.turnovers/qq.gp).mean()),r(50*q.points.sum()/(q.field_goals_attempted+.475*q.free_throws_attempted).sum())]
     assert t.game_id.nunique()>=2500 and len(teams)>=340, f'{g}: data looks incomplete, keeping the old site'
@@ -189,6 +222,7 @@ for g in ['mens','womens']:
     js=json.dumps(dict(meta=meta,teams=teams,players=players),separators=(',',':'),default=lambda o:o.item())
     open(f'site/{g}.json','w').write(js)
     open(f'site/{g}-logs.json','w').write(json.dumps(logs_out,separators=(',',':')))
+    open(f'site/{g}-box.json','w').write(json.dumps(box,separators=(',',':')))
     open(f'site/{g}-bio.json','w').write(json.dumps(extra,separators=(',',':')))
     print('bio',sum(e[0] is not None for e in extra)/len(extra),sum(e[2] is not None for e in extra)/len(extra))
     print(g,meta,'lambda',lt,lc,len(js)/1e6)
