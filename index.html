@@ -109,6 +109,18 @@ h1,select,select option,.hits,.hits b{font-family:Oswald,system-ui,sans-serif}
 h1{font-style:normal;font-weight:300;text-transform:none;letter-spacing:.04em;font-size:36px}h1 .mut{font-weight:300}
 .pk{border:0;background:none;padding:4px 0;text-align:left;text-decoration:underline;color:inherit}.pk[aria-pressed="true"]{color:var(--acc);font-weight:700}
 .gcard{max-width:460px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.court.heat .hz{stroke:#fff;stroke-width:.18}.court.heat .ln{stroke:#3b2b1c;stroke-width:.22;fill:none;pointer-events:none}
+.court .hl{paint-order:stroke;stroke-width:.5;stroke-linejoin:round;pointer-events:none;text-anchor:middle;font:700 2.1px/1 system-ui,sans-serif}.court .hl .n{font-size:1.4px;font-weight:400}.court .hl.sm{font-size:1.35px}.court .hl.sm .n{font-size:1.1px}
+.ramp{display:flex;align-items:center;gap:8px;margin-top:6px}.ramp i{display:block;width:150px;height:10px;border-radius:5px;margin:0;background:linear-gradient(90deg,#409ce8,#a8def7,#ece5d8,#de443c,#801870)}
+.slate{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}.gm{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.gm em{font-style:normal;color:var(--acc);font-weight:700;margin-left:6px}.gm-row{display:grid;grid-template-columns:auto 1fr auto 44px;gap:8px;align-items:center;padding:4px 0}.gm-row.fav a{font-weight:700}.gm-row b{text-align:right}
+.region{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.pairing{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:0}.sl{display:flex;gap:10px;padding:4px 0}.sl i{font-style:normal;color:var(--mut);width:18px;flex:none;text-align:right}
+.tree{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}.rd{flex:0 0 178px;display:flex;flex-direction:column;min-width:0;scroll-snap-align:start}
+.rd h4{margin:0 0 6px;font:600 13px system-ui,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}.col,.pr{display:flex;flex-direction:column;flex:1}.col{min-height:560px}
+.mx{flex:1;display:flex;align-items:center;position:relative;padding:4px 9px}.match{width:100%;background:var(--card);border:1px solid var(--mid);border-radius:8px;overflow:hidden}
+.tm{display:flex;gap:6px;align-items:center;padding:4px 7px;font-size:12px;line-height:1.25;min-height:25px}.tm+.tm{border-top:1px solid var(--line)}.tm i{font-style:normal;color:var(--mut);width:15px;flex:none;text-align:right}.tm span{flex:1;min-width:0;overflow-wrap:anywhere}.tm b{font-weight:400;font-size:11px;color:var(--mut)}.tm.win{font-weight:700;background:color-mix(in srgb,var(--acc) 13%,transparent)}.tm a{font:inherit}
+.pr{position:relative}.pr>.mx::after{content:"";position:absolute;right:0;width:9px;top:50%;border-top:2px solid var(--mid)}.pr::after{content:"";position:absolute;right:0;top:25%;bottom:25%;border-right:2px solid var(--mid)}
+.rd+.rd .mx::before{content:"";position:absolute;left:0;width:9px;top:50%;border-top:2px solid var(--mid)}
 </style>
 <div class="wrap">
 <header class="hero"><h1 style="display:flex;align-items:center;gap:10px"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxNDIxM2QiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMyIgZmlsbD0iI2YwN2MyMiIvPjxwYXRoIGQ9Ik05IDMyaDQ2TTMyIDl2NDZNMTYgMTZjOSA4IDkgMjQgMCAzMk00OCAxNmMtOSA4LTkgMjQgMCAzMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTQyMTNkIiBzdHJva2Utd2lkdGg9IjIiLz48ZyBmaWxsPSIjZmZmIiBzdHJva2U9IiMxNDIxM2QiIHN0cm9rZS13aWR0aD0iMiI+PHJlY3QgeD0iMTkiIHk9IjM2IiB3aWR0aD0iOCIgaGVpZ2h0PSIxMiIgcng9IjEuNSIvPjxyZWN0IHg9IjI4IiB5PSIyOCIgd2lkdGg9IjgiIGhlaWdodD0iMjAiIHJ4PSIxLjUiLz48cmVjdCB4PSIzNyIgeT0iMTkiIHdpZHRoPSI4IiBoZWlnaHQ9IjI5IiByeD0iMS41Ii8+PC9nPjwvc3ZnPg==" alt="" width="40" height="40"><span>HoopsWise <span class="mut">2026-27</span></span></h1>
@@ -248,17 +260,26 @@ function saved(d){
 }
 const ZN=['At the rim (≤4.5 ft)','Short mid-range (to 12 ft)','Long two','Corner three','Above-break three'];
 function zoneOf(x,y){const d=Math.hypot(x-25,y);if(Math.abs(x-25)>=21.7&&y<=8)return 3;if(d>=22.15)return 4;return d<=4.5?0:d<=12?1:2}
-function court(d,cells,title){
- let s='',max=0;for(let i=0;i<(cells||[]).length;i+=3)max=Math.max(max,cells[i+1]);
- const cap=Math.max(2,max*.25);
- for(let i=0;i<(cells||[]).length;i+=3){
-  const c=cells[i],a=cells[i+1],m=cells[i+2],x=(c%25)*2+1,y=Math.floor(c/25)*2-4,z=zoneOf(x,y),av=d.meta.lz[z][1]/d.meta.lz[z][0];
-  const diff=(m+4*av)/(a+4)-av,col=diff>.04?'var(--hi)':diff<-.04?'var(--lo)':'var(--mid)',w=.5+1.5*Math.min(1,Math.sqrt(a/cap));
-  s+=`<rect x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}" rx=".3" fill="${col}" data-t="${m} of ${a} (${Math.round(100*m/a)}%), about ${Math.round(Math.hypot(x-25,y))} ft"><title>${m} of ${a}</title></rect>`;
- }
- return `<div><h3>${title}</h3><svg class="court" viewBox="-1 -6.5 52 44" role="img" aria-label="${esc(title)}"><path class="ln" d="M0 37V-5.25H50V37M19 -5.25V13.75H31V-5.25M19 13.75a6 6 0 0 0 12 0a6 6 0 0 0 -12 0M3.34 -5.25V4.61A22.15 22.15 0 0 0 46.66 4.61V-5.25M22 -1.25H28M21 0a4 4 0 0 0 8 0"/><circle class="ln" cx="25" cy="0" r=".75"/>${s}</svg><div class="mut tip">Tap a square for makes and attempts.</div></div>`;
+const HN=['At the rim','Short range','Long two, left','Long two, middle','Long two, right','Left corner three','Right corner three','Left wing three','Top of the arc three','Right wing three'];
+const HP=[[25,1.9],[25,8],[9.5,7],[25,16.5],[40.5,7],[1.75,0],[48.25,0],[7,21],[25,29],[43,21]];
+const ARC='M3.34 -5.25V4.61A22.15 22.15 0 0 0 46.66 4.61V-5.25Z';
+const STOPS=[[-1,[64,156,232]],[-.5,[168,222,247]],[0,[236,229,216]],[.5,[222,68,60]],[1,[128,24,112]]];
+function heatColor(v){v=Math.max(-1,Math.min(1,v));let i=1;while(v>STOPS[i][0])i++;const [a,ca]=STOPS[i-1],[b,cb]=STOPS[i],t=(v-a)/(b-a),c=ca.map((x,k)=>Math.round(x+(cb[k]-x)*t));return{fill:`rgb(${c})`,ink:.299*c[0]+.587*c[1]+.114*c[2]>150?'#141414':'#fff'}}
+const heatLg=d=>d.hl||(d.hl=d.teams.reduce((s,t)=>s.map((v,i)=>v+(t.sc[i]||0)),Array(20).fill(0)));
+let clipN=0;
+function court(d,h,title){
+ const lg=heatLg(d),id='c'+(++clipN);
+ const col=Array.from({length:10},(_,z)=>{const a=h?.[2*z]||0,m=h?.[2*z+1]||0;if(!a)return{fill:'#e3cda6',ink:''};const av=lg[2*z+1]/lg[2*z];return heatColor(((m+12*av)/(a+12)-av)/.14)});
+ const tip=z=>{const a=h?.[2*z]||0,m=h?.[2*z+1]||0,av=lg[2*z]?Math.round(100*lg[2*z+1]/lg[2*z]):0;return `${HN[z]}: ${a?`${m} of ${a} (${Math.round(100*m/a)}%)`:'no attempts'}. D1 average ${av}%.`};
+ const P=(z,path)=>`<path class="hz" d="${path}" fill="${col[z].fill}" data-t="${tip(z)}"><title>${tip(z)}</title></path>`;
+ const out=P(5,'M0 -5.25H25V8H0Z')+P(6,'M25 -5.25H50V8H25Z')+P(7,'M0 8H20.38L3.64 37H0Z')+P(8,'M20.38 8H29.62L46.36 37H3.64Z')+P(9,'M29.62 8H50V37H46.36Z');
+ const two=P(2,'M0 -5.25H25V0L3.64 37H0Z')+P(3,'M25 0L46.36 37H3.64Z')+P(4,'M25 -5.25H50V37H46.36L25 0Z');
+ const labels=HP.map(([x,y],z)=>{const a=h?.[2*z]||0;if(!a)return'';const m=h[2*z+1],sm=z===5||z===6;return `<g class="hl${sm?' sm':''}" fill="${col[z].ink}"><text style="stroke:${col[z].fill}" x="${x}" y="${y}">${Math.round(100*m/a)}%</text><text class="n" style="stroke:${col[z].fill}" x="${x}" y="${y+(sm?1.7:1.9)}">${m}/${a}</text></g>`}).join('');
+ return `<div><h3>${title}</h3><svg class="court heat" viewBox="-1 -6.5 52 44" role="img" aria-label="${esc(title)}"><defs><clipPath id="${id}"><path d="${ARC}"/></clipPath></defs>${out}<g clip-path="url(#${id})">${two}</g>${P(1,'M14.21 -5.25A12 12 0 1 0 35.79 -5.25Z')}${P(0,'M20.5 0a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z')}<path class="ln" d="M0 37V-5.25H50V37M19 -5.25V13.75H31V-5.25M19 13.75a6 6 0 0 0 12 0a6 6 0 0 0 -12 0M3.34 -5.25V4.61A22.15 22.15 0 0 0 46.66 4.61V-5.25M22 -1.25H28"/><circle class="ln" cx="25" cy="0" r=".75"/>${labels}</svg><div class="mut tip">Tap a zone for details.</div></div>`;
 }
-const key='<p class="mut key">Square size shows volume. Color compares FG% with the D1 average for that zone:<i style="background:var(--hi)"></i>better<i style="background:var(--mid)"></i>about average<i style="background:var(--lo)"></i>worse</p>';
+const key='<p class="mut key">Color compares FG% with the D1 average for that zone. Zones with few attempts stay closer to neutral.<span class="ramp"><span>Cold</span><i></i><span>Hot</span></span></p>';
+function zoneStats(shots){const h=Array(20).fill(0);for(const c of shots){const {x,y,made,three}=PK(c),ax=x-25,dist=Math.hypot(ax,y),mid=Math.atan2(Math.abs(ax),y)<Math.PI/6;
+ const z=three?(y<=8?(ax<0?5:6):mid?8:ax<0?7:9):dist<=4.5?0:dist<=12?1:mid?3:ax<0?2:4;h[2*z]++;h[2*z+1]+=made}return h}
 function zones(d,z,label){
  if(!z)return'';const tot=[0,1,2,3,4].reduce((s,i)=>s+z[2*i],0),lt=d.meta.lz.reduce((s,v)=>s+v[0],0);
  return `<h3>${label}</h3>`+table([{h:'Zone',l:1,stick:1,f:i=>ZN[i]},{h:'FGM-FGA',f:i=>z[2*i+1]+'-'+z[2*i]},{h:'FG%',f:i=>f(pc(z[2*i+1],z[2*i]))},{h:'vs D1',f:i=>z[2*i]?sg(100*(z[2*i+1]/z[2*i]-d.meta.lz[i][1]/d.meta.lz[i][0])):'–'},{h:'Share',f:i=>f(pc(z[2*i],tot))+'%'},{h:'D1 share',f:i=>f(100*d.meta.lz[i][0]/lt)+'%'}],[0,1,2,3,4]);
@@ -272,8 +293,10 @@ function team(d,i){
  <h3>Four factors (raw, not schedule adjusted)</h3>`+
  table([{h:'Stat',l:1,stick:1,f:k=>FF[k]},{h:'Team',f:k=>f(t.fo[k])},{h:'Opponents',f:k=>f(t.fd[k])},{h:'D1 average',f:k=>f(m.lg[k])}],[0,1,2,3,4])+
  '<h3>Roster</h3>'+table([{h:'Player',l:1,stick:1,f:p=>pl(p)},{h:'Pos',f:p=>esc(p.pos)},{h:'GP',f:p=>p.gp},{h:'Min',f:p=>f(p.min)},{h:'PPG',f:p=>f(p.pts)},{h:'REB',f:p=>f(p.reb)},{h:'AST',f:p=>f(p.ast)},{h:'TS%',f:p=>f(p.ts)},{h:'Value',f:p=>sg(p.val)},{h:'D1 rank',f:p=>p.rk||'–'}],ro)+
+ '<div id="lu"></div>'+
  '<h3>Shooting</h3>'+key+`<div class="courts">${court(d,t.sc,'Team shots')}${court(d,t.dc,'Opponent shots allowed')}</div>`+zones(d,t.sz,'Offense by zone')+zones(d,t.dz,'Defense by zone')+
  '<h3>Games</h3><p class="mut">Tap a score for the full box score.</p>'+table([{h:'Date',l:1,f:g=>g[0]},{h:'Opponent',l:1,f:g=>(g[2]<0?'at ':g[2]===0?'n ':'')+(typeof g[1]==='number'&&d.T[g[1]]?tl(d.T[g[1]]):esc(g[1])+' <span class="mut">(non-D1)</span>')},{h:'Box score',f:g=>gameLink(g[5],(g[3]>g[4]?'W ':'L ')+g[3]+'-'+g[4])},{h:'Opp rank',f:g=>d.T[g[1]]?.rk||'–'}],t.g)+'<p class="mut">“at” is a road game, “n” a neutral floor.</p>';
+ teamLineups(d,i);
 }
 const PK=c=>{const k=Math.floor(c/4);return{x:k%51,y:Math.floor(k/51)-5,made:(c>>1)&1,three:c&1}};
 function gameCourt(shots,title){
@@ -302,9 +325,10 @@ async function game(d,id,sel){
   const x=flat[k];
   if(x){const r=x.r,sh=r[18];
    card=`<div class="gcard"><h2>${esc(r[1])}</h2><div class="mut">${esc(nm(x.s))} · ${date}</div><p>${r[4]} pts · ${r[5]} reb (${r[6]} off.) · ${r[7]} ast · ${r[12]}-${r[13]} FG · ${r[14]}-${r[15]} 3PT · ${r[16]}-${r[17]} FT</p>`+
-   (sh.length?gameCourt(sh,r[1]+' shots')+(sh.length!==r[13]?`<p class="mut">${sh.length} shots have a location; the box score lists ${r[13]} attempts.</p>`:''):`<p class="mut">${r[13]?'No shot locations for this game.':'No field goal attempts.'}</p>`)+
+   (sh.length?`<div class="bar"><button data-cv="z" aria-pressed="${!ui.dots}">Zones</button><button data-cv="s" aria-pressed="${!!ui.dots}">Each shot</button></div>`+(ui.dots?gameCourt(sh,r[1]+' shots'):court(d,zoneStats(sh),'Shot zones')+key)+(sh.length!==r[13]?`<p class="mut">${sh.length} shots have a location; the box score lists ${r[13]} attempts.</p>`:''):`<p class="mut">${r[13]?'No shot locations for this game.':'No field goal attempts.'}</p>`)+
    (r[0]>=0&&d.players[r[0]]?`<div class="bar"><button data-h="${g[0]}-player-${r[0]}">Season page</button></div>`:'')+'</div>'}
   $('#main').innerHTML=`<h2>Box score</h2><p class="mut">${date}</p><p>${head}</p><div id="card">${card}</div>${tables}<p class="mut">* starter. Player totals leave out team rebounds and team turnovers.</p>`;
+  $('#main').querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{ui.dots=b.dataset.cv==='s';draw(k)});
   $('#main').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pk;ui.k=n;history.replaceState(history.state,'',`#${g[0]}-game-${id}-${n}`);cur=location.hash;draw(n);$('#card').scrollIntoView({block:'nearest'})});
  };
  draw(sel??-1);
@@ -328,12 +352,13 @@ async function player(d,i){
  `<p class="mut">${info.map(x=>x[0]+': '+esc(x[1])).join(' · ')}</p>
  <div class="bar"><button data-h="${g[0]}-compare-${i}">Compare</button>${link&&link.startsWith('https://www.espn.com/')?`<a href="${esc(link)}" target="_blank" rel="noopener">ESPN profile</a>`:''}</div>
  <p class="mut">${p.rk?'No. '+p.rk+' of '+d.nq+' ranked players':'Not ranked (too few minutes)'} · ${p.gp} games</p>
- <div class="tiles">${[['pts',f(p.pts),'Points per game'],['reb',f(p.reb),'Rebounds per game'],['ast',f(p.ast),'Assists per game'],['val',sg(p.val),'Value vs average'],['o',sg(p.o),'Offensive value'],['d',sg(p.d),'Defensive value']].map(([k,v,l])=>p.q?ranked(v,l,p[k],d.players.filter(x=>x.q).map(x=>x[k])):tile(v,l)).join('')}</div>`+recent+
+ <div class="tiles">${[['pts',f(p.pts),'Points per game'],['reb',f(p.reb),'Rebounds per game'],['ast',f(p.ast),'Assists per game'],['val',sg(p.val),'Value vs average'],['o',sg(p.o),'Offensive value'],['d',sg(p.d),'Defensive value']].map(([k,v,l])=>p.q?ranked(v,l,p[k],d.players.filter(x=>x.q).map(x=>x[k])):tile(v,l)).join('')}</div>`+recent+'<div id="lu"></div>'+
  `<h3>Team</h3><div class="tiles">${tile('No. '+t.rk,esc(t.n)+' rank')}${tile(t.w+'-'+t.l,'Record')}${tile(sg(t.net),'Team rating')}${tile(sg(t.sos),'Schedule strength')}</div>
  <h3>Season stats</h3>`+table([{h:'Stat',l:1,stick:1,f:r=>r.name},{h:'Player',f:r=>f(r.v)},{h:'Ranked avg',f:r=>f(r.avg)},{h:'Percentile',l:1,f:r=>r.pct==null?'–':`<span class="meter"><i style="width:${r.pct}%"></i></span>${r.pct}`}],rows)+
  `<p class="mut">Totals: FG ${p.fgm}-${p.fga} · 3PT ${p.tm}-${p.ta} · FT ${p.ftm}-${p.fta}. For turnovers, a higher percentile means fewer.</p>`+
  (p.sc.length?'<h3>Shooting</h3>'+key+`<div class="courts">${court(d,p.sc,'Shot chart')}</div>`+zones(d,p.sz,'By zone'):'<p class="mut">No located shots yet.</p>')+
- (logs?'<h3>Game log</h3>'+table([{h:'Date',l:1,stick:1,f:x=>x[0]},{h:'Opponent',l:1,f:x=>(x[2]?x[2]+' ':'')+(typeof x[1]==='number'&&d.T[x[1]]?tl(d.T[x[1]],g):esc(x[1]))},{h:'Box score',f:x=>gameLink(x[18],(x[3]>x[4]?'W ':'L ')+x[3]+'-'+x[4])},...['MIN','PTS','REB','AST','STL','BLK','TO'].map((h,k)=>({h,f:x=>x[5+k]})),{h:'FG',f:x=>x[12]+'-'+x[13]},{h:'3PT',f:x=>x[14]+'-'+x[15]},{h:'FT',f:x=>x[16]+'-'+x[17]}],[...logs].reverse()):'<p class="mut">The game log did not load. Reload to try again.</p>');
+ (logs?'<h3>Game log</h3>'+table([{h:'Date',l:1,stick:1,f:x=>x[0]},{h:'Opponent',l:1,f:x=>(x[2]?x[2]+' ':'')+(typeof x[1]==='number'&&d.T[x[1]]?tl(d.T[x[1]],g):esc(x[1]))},{h:'Box score',f:x=>gameLink(x[18],(x[3]>x[4]?'W ':'L ')+x[3]+'-'+x[4])},...['MIN','PTS','REB','AST','STL','BLK','TO'].map((h,k)=>({h,f:x=>x[5+k]})),{h:'FG',f:x=>x[12]+'-'+x[13]},{h:'3PT',f:x=>x[14]+'-'+x[15]},{h:'FT',f:x=>x[16]+'-'+x[17]}],[...logs].reverse()):'<p class="mut">The game log did not load. Reload to try again.</p>')+similar(d,p);
+ playerOnOff(d,p);
 }
 /* type-to-search picker */
 function picker(box,items,label,onPick,value){
@@ -386,11 +411,137 @@ function about(d){const m=d.meta;
  <h3>Team rating</h3><p>Every D1-vs-D1 game gives each team a points-per-possession result. A regression solves for all offenses and defenses together, accounting for opponents, conference strength and home court (worth ${m.hfa} points here). Small samples are pulled toward average. The rating is offense minus defense per 100 possessions, with 0 as average.</p>
  <h3>Back-test</h3><p>Trained only on earlier games, the model picked the winner in ${m.acc}% of ${m.ntest} games from Dec 1 on. The average margin miss was ${m.mae} points. Settings were chosen on these same games, so expect slightly worse on new ones.</p>
  <h3>Player value</h3><p>A custom box-score formula, not an official metric. It credits efficiency, shot volume, assists, offensive rebounds, steals, blocks and defensive rebounds, and charges turnovers and fouls. It also credits three-point volume and accuracy (shooting gravity) and unassisted baskets, and adjusts for how much shooting a player\'s teammates provide. It adjusts for opponents and team defense, and shrinks players with few minutes. Spacing is estimated from shooting, not from player positions. It misses screens, positioning and on-ball defense, and tends to favor efficient big players.</p>
+ <h3>Games, on/off, similar players and bracket</h3><p>Game predictions use the team rating, pace and home court. The record on the Games page predicts each day using earlier games only, though the model settings were chosen with those games included, so it reads a little better than it would live. On/off numbers are rebuilt from substitution records. The bracket is a model projection, not a committee forecast.</p>
  <h3>Limits</h3><p>Teams with weak schedules may be rated too high, especially early in the season. No prior-season information is used. Non-D1 games count in records and player stats but not team ratings.</p>
  <h3>Data</h3><p>Play-by-play, box scores, rosters and schedules from the <a href="https://github.com/sportsdataverse/sportsdataverse-data">SportsDataverse</a> releases, built from ESPN feeds. Shot locations are approximate. Team and conference logos load from ESPN and belong to their owners.</p>`;
 }
-const V=[['teams','Teams'],['players','Players'],['leaders','Leaders'],['awards','Awards'],['compare','Compare'],['matchup','Matchup'],['saved','Saved'],['about','Method']];
-const views={teams,players,leaders,awards,compare,matchup,saved,about,team,player,game};
+/* games, lineups, similar players, bracket */
+const prob=(d,a,b,site)=>{const m=d.meta,mg=(a.net-b.net)*(a.pace+b.pace)/200+site*m.hfa;return{mg,p:.5*(1+erf(mg/m.sig/Math.SQRT2))}};
+const sn=t=>`${esc(t.n)} <span class="mut">${t.rk}</span>`;
+async function today(d){
+ const mine=seq,g=G;let j;
+ try{j=await getj(g+'-games.json')}catch(e){$('#main').textContent='The games file did not load. Reload to try again.';return}
+ if(mine!==seq)return;
+ const days=[...new Set(j.up.map(x=>x[0]))],now=new Date(),local=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(v=>String(v).padStart(2,'0')).join('-');
+ const nice=s=>new Date(s+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+ const card=x=>{const H=d.T[x[2]],A=d.T[x[3]];if(!H||!A)return'';const m=d.meta,{mg,p}=prob(d,H,A,x[4]?0:1),tot=(H.o+H.d-m.mu+A.o+A.d-m.mu)*(H.pace+A.pace)/200;
+  const time=x[1]?new Date(x[1]).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'Time TBA';
+  const row=(t,pr,pts)=>`<div class="gm-row${pr>=.5?' fav':''}">${mono(t)}<a href="#${g[0]}-team-${t.i}">${sn(t)}</a><span>${Math.round(pts)}</span><b>${Math.round(100*pr)}%</b></div>`;
+  const tags=[H.rk<=50&&A.rk<=50?'Top-50 matchup':'',Math.max(p,1-p)<.6?'Toss-up':''].filter(Boolean);
+  return `<div class="gm"><div class="mut">${time}${x[4]?' · neutral floor':''}${tags.map(t=>` <em>${t}</em>`).join('')}</div>${row(A,1-p,(tot-mg)/2)}${row(H,p,(tot+mg)/2)}<a class="mut" href="#${g[0]}-matchup-${H.i}-${A.i}-${x[4]?0:1}">Full matchup</a></div>`};
+ const right=j.rec.filter(r=>(r[3]>0)===(r[4]>r[5])).length,miss=j.rec.reduce((s,r)=>s+Math.abs(r[3]-(r[4]-r[5])),0)/(j.rec.length||1),last=j.rec.length?j.rec[j.rec.length-1][0]:null;
+ const draw=()=>{
+  const day=days.includes(ui.day)?ui.day:days.includes(local)?local:days[0];
+  const list=j.up.filter(x=>x[0]===day&&(!ui.q||norm((d.T[x[2]]?.n||'')+' '+(d.T[x[3]]?.n||'')).includes(norm(ui.q))));
+  $('#slate').innerHTML=list.map(card).join('')||'<p>No games match.</p>';
+  $('#days').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.day===day));
+ };
+ $('#main').innerHTML=`<h2>Games and predictions</h2><p class="mut">Road team on top. Each row shows projected points and win chance. Small number is the team's rank. Predictions do not know about injuries.</p>`+
+ (days.length?`<div class="tabs" id="days">${days.map(x=>`<button data-day="${x}">${nice(x)}</button>`).join('')}</div><div class="bar"><input id="gq" type="search" placeholder="Filter by team" aria-label="Filter by team" value="${esc(ui.q||'')}"></div><div class="slate" id="slate"></div>`:'<p>No upcoming games in the data.</p>')+
+ `<h3>How the model has done</h3><p>Last 14 days with games, each day predicted from earlier games only.</p><div class="tiles">${tile(f(100*right/(j.rec.length||1))+'%','Winners picked')}${tile(f(miss)+' pts','Typical margin miss')}${tile(j.rec.length,'Games')}</div>`+
+ (last?`<h3>${nice(last)}</h3>`+table([{h:'Game',l:1,stick:1,f:r=>`${esc(d.T[r[2]]?.n||'')} ${r[5]} at ${esc(d.T[r[1]]?.n||'')} ${r[4]}`},{h:'Model pick',l:1,f:r=>`${esc(d.T[r[3]>0?r[1]:r[2]]?.n||'')} by ${f(Math.abs(r[3]))}`},{h:'Right?',f:r=>(r[3]>0)===(r[4]>r[5])?'✓':'✗'}],j.rec.filter(r=>r[0]===last)):'');
+ if(!days.length)return;
+ $('#days').onclick=e=>{const b=e.target.closest('[data-day]');if(b){ui.day=b.dataset.day;draw()}};
+ $('#gq').oninput=e=>{ui.q=e.target.value;draw()};draw();
+}
+const rtg=(p,n)=>n?100*p/n:null;
+const netOf=v=>v[2]&&v[3]?rtg(v[0],v[2])-rtg(v[1],v[3]):null;
+function onoff(all,ti,pid){const T=all.teams[ti],on=T?.p[pid];if(!on)return null;const off=T.t.map((v,i)=>v-on[i]);return{on,off,n:on[2]+on[3],on_net:netOf(on),off_net:netOf(off),swing:netOf(on)!=null&&netOf(off)!=null?netOf(on)-netOf(off):null}}
+const luNote=c=>`<p class="mut">Points per 100 possessions, raw: not adjusted for opponents or for who else was on the floor, so early-season numbers swing widely. Rebuilt from substitution records (${c}% of possessions usable).</p>`;
+async function teamLineups(d,i){
+ const mine=seq,g=G;let all;try{all=await getj(g+'-lineups.json')}catch(e){return}
+ if(mine!==seq)return;const T=all.teams[i],box=$('#lu');if(!T||!box)return;
+ const ro=d.players.filter(p=>p.t==i).map(p=>({p,o:onoff(all,i,p.id)})).filter(x=>x.o&&x.o.n>=100).sort((a,b)=>b.o.n-a.o.n);
+ const last=id=>{const n=d.players[id].n.split(' ');return esc(n.length>1?n[0][0]+'. '+n.slice(1).join(' '):n[0])};
+ box.innerHTML='<h3>On/off</h3>'+table([{h:'Player',l:1,stick:1,f:x=>pl(x.p)},{h:'Poss on',f:x=>x.o.on[2]},{h:'Net on',f:x=>sg(x.o.on_net)},{h:'Net off',f:x=>sg(x.o.off_net)},{h:'Swing',f:x=>sg(x.o.swing)},{h:'Off on',f:x=>f(rtg(x.o.on[0],x.o.on[2]))},{h:'Def on',f:x=>f(rtg(x.o.on[1],x.o.on[3]))}],ro)+
+ (T.l.length?'<h3>Most used five-player lineups</h3>'+table([{h:'Lineup',l:1,f:r=>r.slice(0,5).map(last).join(', ')},{h:'Poss',f:r=>r[7]},{h:'Off',f:r=>f(rtg(r[5],r[7]))},{h:'Def',f:r=>f(rtg(r[6],r[8]))},{h:'Net',f:r=>sg(netOf(r.slice(5)))}],T.l):'')+luNote(all.cov);
+}
+async function playerOnOff(d,p){
+ const mine=seq,g=G;let all;try{all=await getj(g+'-lineups.json')}catch(e){return}
+ if(mine!==seq)return;const o=onoff(all,p.t,p.id),box=$('#lu');if(!o||!box)return;
+ box.innerHTML=`<h3>Team with and without</h3><div class="tiles">${tile(sg(o.on_net),'Net on court ('+o.on[2]+' poss)')}${tile(sg(o.off_net),'Net off court ('+o.off[2]+' poss)')}${tile(sg(o.swing),'Swing')}</div>`+luNote(all.cov);
+}
+const SIM=[p=>p.pts*40/p.min,p=>p.reb*40/p.min,p=>p.ast*40/p.min,p=>p.stl*40/p.min,p=>p.blk*40/p.min,p=>p.tov*40/p.min,p=>p.ts,p=>p.fga?p.ta/p.fga:0,p=>p.fga?p.fta/p.fga:0,p=>p.unp??0];
+function similar(d,p){
+ if(!p.q)return'';
+ if(!d.sim){const pool=d.players.filter(x=>x.q),raw=pool.map(x=>SIM.map(fn=>fn(x)||0)),av=SIM.map((_,k)=>raw.reduce((s,r)=>s+r[k],0)/raw.length),sd=SIM.map((_,k)=>Math.sqrt(raw.reduce((s,r)=>s+(r[k]-av[k])**2,0)/raw.length)||1);d.sim={pool,z:raw.map(r=>r.map((v,k)=>(v-av[k])/sd[k]))}}
+ const {pool,z}=d.sim,me=z[pool.indexOf(p)];
+ const near=pool.map((x,i)=>({p:x,s:Math.round(100*Math.exp(-z[i].reduce((s,v,k)=>s+(v-me[k])**2,0)/SIM.length/1.5))})).filter(x=>x.p!==p).sort((a,b)=>b.s-a.s).slice(0,5);
+ return '<h3>Similar players</h3>'+table([{h:'Player',l:1,stick:1,f:x=>pl(x.p)},{h:'Team',l:1,f:x=>tl(d.T[x.p.t])},{h:'Match',f:x=>x.s},{h:'PPG',f:x=>f(x.p.pts)},{h:'REB',f:x=>f(x.p.reb)},{h:'AST',f:x=>f(x.p.ast)}],near)+'<p class="mut">Compares per-minute box stats, shooting mix and self-created scoring. It does not use height, defense on film or strength of opponent. 100 would be an identical profile.</p>';
+}
+function field(d){
+ const m=d.meta,ranked=[...d.teams].sort((a,b)=>a.rk-b.rk),bub=ranked[49],pace=m.pace;
+ const rows=ranked.filter(t=>t.c!=='Other'&&t.c!=='Independent').map(t=>({t,wab:t.g.reduce((s,x)=>{const o=typeof x[1]==='number'?d.T[x[1]]:null;return o?s+(x[3]>x[4]?1:0)-prob(d,{net:bub.net,pace},o,x[2]).p:s},0)}));
+ [...rows].sort((a,b)=>b.wab-a.wab).forEach((r,i)=>r.wr=i+1);
+ rows.forEach(r=>r.score=(r.t.rk+r.wr)/2);rows.sort((a,b)=>a.score-b.score||a.t.rk-b.t.rk);
+ const champs={};for(const r of [...rows].sort((a,b)=>a.t.rk-b.t.rk))champs[r.t.c]??=r;
+ const auto=rows.filter(r=>champs[r.t.c]===r),rest=rows.filter(r=>champs[r.t.c]!==r),nAt=76-auto.length,atl=rest.slice(0,nAt),out=rest.slice(nAt,nAt+4);
+ auto.forEach(r=>r.auto=1);
+ const lowA=auto.slice(-12),lowL=atl.slice(-12),direct=[...auto.slice(0,-12),...atl.slice(0,-12)].sort((a,b)=>a.score-b.score);
+ const games=(list,seed)=>{const o=[];for(let i=0;i<list.length;i+=2)o.push({seed,pair:[list[i],list[i+1]]});return o};
+ const or={16:games(lowA.slice(4),16),15:games(lowA.slice(0,4),15),12:games(lowL.slice(4),12),11:games(lowL.slice(0,4),11)};
+ const lines={};let k=0;for(let s=1;s<=16;s++){const n=s<=10||s===13||s===14?4:s===11||s===15?2:0;lines[s]=[...direct.slice(k,k+n).map(r=>({seed:s,pair:[r]})),...(or[s]||[])];k+=n}
+ return {lines,or:[...or[11],...or[12],...or[15],...or[16]],atl,out,auto};
+}
+function simulate(d,F){
+ const women=G==='womens',reach={},add=(i,k,v)=>{(reach[i]??=[0,0,0,0,0,0,0])[k]+=v};
+ const seedOf={};for(const s in F.lines)for(const slot of F.lines[s])for(const r of slot.pair)seedOf[r.t.i]=+s;
+ const play=(A,B,home)=>{const o={};for(const a in A)for(const b in B){let site=0;if(home){const sa=seedOf[a],sb=seedOf[b];if(sa<=4&&sa<sb)site=1;else if(sb<=4&&sb<sa)site=-1}const p=prob(d,d.T[a],d.T[b],site).p,w=A[a]*B[b];o[a]=(o[a]||0)+w*p;o[b]=(o[b]||0)+w*(1-p)}return o};
+ const slotDist=s=>s.pair.length===1?{[s.pair[0].t.i]:1}:play({[s.pair[0].t.i]:1},{[s.pair[1].t.i]:1},false);
+ const regions=[0,1,2,3].map(rg=>[1,16,8,9,5,12,4,13,6,11,3,14,7,10,2,15].map(s=>F.lines[s][s%2?rg:3-rg]));
+ const winners=regions.map(rg=>{let q=rg.map(slotDist);for(let round=1;q.length>1;round++){const nx=[];for(let i=0;i<q.length;i+=2){const w=play(q[i],q[i+1],women&&round<=2);for(const t in w)add(t,round,w[t]);nx.push(w)}q=nx}return q[0]});
+ const semi=[play(winners[0],winners[3]),play(winners[1],winners[2])];semi.forEach(w=>{for(const t in w)add(t,5,w[t])});
+ const champ=play(semi[0],semi[1]);for(const t in champ)add(t,6,champ[t]);
+ return {reach,regions,seedOf};
+}
+/* regional sites for 2027 and rough state locations (lat, lon) used to place the top seeds */
+const SITES={mens:[['East','New York',40.7,-74],['West','Los Angeles',34,-118.2],['South','San Antonio',29.4,-98.5],['Midwest','Kansas City',39.1,-94.6]],womens:[['Philadelphia','Philadelphia',40,-75.2],['Las Vegas','Las Vegas',36.2,-115.1]]};
+const LL=Object.fromEntries('AL,32.8,-86.8 AK,64,-150 AZ,34.2,-111.7 AR,34.9,-92.4 CA,36.8,-119.6 CO,39,-105.5 CT,41.6,-72.7 DE,39,-75.5 DC,38.9,-77 FL,28.6,-82.4 GA,32.7,-83.4 HI,21.1,-157.5 ID,44.4,-114.6 IL,40,-89.2 IN,39.9,-86.3 IA,42,-93.5 KS,38.5,-98.4 KY,37.5,-85.3 LA,31,-92 ME,45.4,-69.2 MD,39,-76.8 MA,42.3,-71.8 MI,43.3,-84.5 MN,46,-94.3 MS,32.7,-89.7 MO,38.4,-92.5 MT,46.9,-110.4 NE,41.5,-99.8 NV,39.3,-116.6 NH,43.7,-71.6 NJ,40.1,-74.5 NM,34.4,-106.1 NY,42.9,-75.6 NC,35.6,-79.4 ND,47.4,-100.5 OH,40.3,-82.8 OK,35.6,-97.5 OR,44,-120.5 PA,40.9,-77.8 RI,41.7,-71.5 SC,33.9,-80.9 SD,44.4,-100.2 TN,35.9,-86.4 TX,31.5,-99.3 UT,39.3,-111.7 VT,44,-72.7 VA,37.5,-78.9 WA,47.4,-120.5 WV,38.6,-80.6 WI,44.6,-89.9 WY,43,-107.5'.split(' ').map(x=>{const [k,a,b]=x.split(',');return[k,[+a,+b]]}));
+function regionNames(tops){
+ const women=G==='womens',open=SITES[G].map(x=>({x,left:women?2:1}));
+ return tops.map((t,i)=>{const at=LL[t.st],dist=o=>at?Math.hypot(o.x[2]-at[0],(o.x[3]-at[1])*.8):0;const pick=open.filter(o=>o.left).sort((a,b)=>dist(a)-dist(b))[0];pick.left--;return{name:women?`${pick.x[0]} ${i+1}`:pick.x[0],city:pick.x[1]}});
+}
+/* one column per round; the favourite in each game is carried forward */
+function tree(d,S,start,rounds,women){
+ let cur=start,h='';
+ const line=(e,k)=>e?`<div class="tm${e.win?' win':''}"><i>${e.seed}</i><span>${e.names}</span>${k!=null?`<b>${pctB(S.reach[e.t.i]?.[k]??0)}</b>`:''}</div>`:'';
+ rounds.forEach(([label,k,host],r)=>{
+  const games=[];for(let i=0;i<cur.length;i+=2){const A=cur[i],B=cur[i+1];let site=0;if(women&&host){if(A.seed<=4&&A.seed<B.seed)site=1;else if(B.seed<=4&&B.seed<A.seed)site=-1}const aw=prob(d,A.t,B.t,site).p>=.5;games.push({A:{...A,win:aw},B:{...B,win:!aw},w:aw?A:B})}
+  const box=g=>`<div class="mx"><div class="match">${line(g.A,r?k-1:null)}${line(g.B,r?k-1:null)}</div></div>`;
+  let col='';for(let i=0;i<games.length;i+=2)col+=games[i+1]?`<div class="pr">${box(games[i])}${box(games[i+1])}</div>`:box(games[i]);
+  h+=`<div class="rd"><h4>${label}</h4><div class="col">${col}</div></div>`;
+  cur=games.map(g=>g.w);
+ });
+ const c=cur[0],k=rounds[rounds.length-1][1];
+ return {html:h,winner:c,last:`<div class="rd"><h4>${k===6?'Champion':'Regional winner'}</h4><div class="col"><div class="mx"><div class="match">${line({...c,win:true},k)}</div></div></div></div>`};
+}
+const pctB=v=>v>=.995?'>99%':v<.005?'<1%':Math.round(100*v)+'%';
+function bracket(d){
+ const F=field(d),S=simulate(d,F),g=G[0],pct=v=>v>=.995?'>99%':v<.005?'<1%':Math.round(100*v)+'%';
+ const name=r=>`<a href="#${g}-team-${r.t.i}">${esc(r.t.n)}</a>${r.auto?'<sup title="Projected conference champion">★</sup>':''}`;
+ const odds=Object.entries(S.reach).map(([i,v])=>({t:d.T[i],v})).sort((a,b)=>b.v[6]-a.v[6]||b.v[4]-a.v[4]).slice(0,20);
+ const reg=ui.reg||0,women=G==='womens';
+ const entry=sl=>{const r=sl.pair.length===1||prob(d,sl.pair[0].t,sl.pair[1].t,0).p>=.5?sl.pair[0]:sl.pair[1];return{seed:sl.seed,t:r.t,names:sl.pair.map(name).join(' / ')}};
+ const plain=e=>({...e,names:`<a href="#${g}-team-${e.t.i}">${esc(e.t.n)}</a>`});
+ const names=regionNames(S.regions.map(r=>r[0].pair[0].t));
+ const trees=S.regions.map(r=>{const start=r.map(entry);return tree(d,S,start,[['Round of 64',1,1],['Round of 32',2,1],['Sweet 16',3],['Elite 8',4]],women)});
+ const champs=trees.map(t=>plain(t.winner));
+ const ff=tree(d,S,[champs[0],champs[3],champs[1],champs[2]],[['Final Four',5],['Championship',6]],women);
+ const showing=reg<4?trees[reg]:ff;
+ $('#main').innerHTML=`<h2>Projected bracket</h2><p>A 76-team field if the season ended with the latest games. This is this site's model, not the selection committee.</p>
+ <div class="tabs" id="regs">${[...names.map(n=>n.name),'Final Four'].map((n,i)=>`<button data-reg="${i}" aria-pressed="${i===reg}">${n}</button>`).join('')}</div>
+ <h3>${reg<4?`${names[reg].name} region <span class="mut">· ${names[reg].city}</span>`:`Final Four <span class="mut">· ${women?'Columbus':'Detroit'}</span>`}</h3>
+ <p class="mut">Swipe sideways to follow the rounds. The favorite in each game moves on; the percentage is that team's chance of actually getting that far.</p>
+ <div class="tree">${showing.html}${showing.last}</div>
+ <p class="mut">★ projected conference champion. Two names in the first round meet in the Opening Round, and the favorite is carried forward. ${reg<4?'':`${names[0].name} plays ${names[3].name} and ${names[1].name} plays ${names[2].name}.`}</p>
+ <h3>Title odds</h3>`+table([{h:'Team',l:1,stick:1,f:x=>tl(x.t)},{h:'Seed',f:x=>S.seedOf[x.t.i]},{h:'Sweet 16',f:x=>pct(x.v[2])},{h:'Elite 8',f:x=>pct(x.v[3])},{h:'Final Four',f:x=>pct(x.v[4])},{h:'Final',f:x=>pct(x.v[5])},{h:'Champion',f:x=>pct(x.v[6])}],odds)+
+ ` <h3>Opening Round</h3>`+table([{h:'Seed',f:x=>x.seed},{h:'Game',l:1,f:x=>{const [a,b]=x.pair,p=prob(d,a.t,b.t,0).p;return `${name(a)} ${pct(p)} · ${name(b)} ${pct(1-p)}`}}],F.or)+
+ `<h3>On the bubble</h3><p><b>Last four in:</b> ${F.atl.slice(-4).map(name).join(', ')}</p><p><b>First four out:</b> ${F.out.map(name).join(', ')}</p>
+ <p class="mut">Teams are ordered by the average of their rating rank and their résumé rank (wins above what a No. 50 team would expect against the same games). The top-rated team in each conference stands in for its tournament champion. Regions are named for the 2027 regional sites, with each No. 1 seed placed at the closest one still open. Other seeds are not placed by geography, and conference rematches and postseason eligibility are ignored.${G==='womens'?' Top-four seeds get home court in the first two rounds.':' All games are on neutral floors.'}</p>`;
+ $('#regs').onclick=e=>{const b=e.target.closest('[data-reg]');if(b){ui.reg=+b.dataset.reg;const y=scrollY;bracket(d);scrollTo(0,y);$('#regs').children[ui.reg].scrollIntoView({block:'nearest',inline:'nearest'})}};
+}
+const V=[['teams','Teams'],['today','Games'],['bracket','Bracket'],['players','Players'],['leaders','Leaders'],['awards','Awards'],['compare','Compare'],['matchup','Matchup'],['saved','Saved'],['about','Method']];
+const views={teams,players,leaders,awards,compare,matchup,saved,about,team,player,game,today,bracket};
 async function route(){
  const mine=++seq;let h=location.hash.slice(1).split('-');
  if(h[0]!=='m'&&h[0]!=='w')h=['m','teams'];

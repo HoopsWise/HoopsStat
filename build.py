@@ -30,6 +30,103 @@ for g,s_ in [('mens','mbb'),('womens','wbb')]:
         fetch(b+tail+'.parquet',f'data/{g}_{name}.parquet')
 def r(x,n=1): return None if x is None or not np.isfinite(x) else round(float(x),n)
 CONF_LOGOS=find_conf_logos()
+def build_lineups(pb, bx, halves):
+    """pb: play-by-play rows, bx: player box rows. Returns {team:{lineup tuple:[pf,pa,poss_off,poss_def]}}, minutes check, coverage."""
+    L=1200 if halves else 600
+    st={}
+    for g_,t_,a_,s_ in zip(bx.game_id,bx.team_id,bx.athlete_id,bx.starter):
+        if s_==True and a_==a_: st.setdefault(int(g_),{}).setdefault(int(t_),set()).add(int(a_))
+    pb=pb.sort_values(['game_id','period_number','order_index'],kind='stable')
+    units={}; secs={}; kept=0; total=0; games=set()
+    cur_g=None
+    cols=[pb[c].tolist() for c in ['game_id','period_number','clock_display_value','type_text','text','team_id','athlete_id_1','scoring_play','score_value','offense_team_id','possession_number','home_team_id','away_team_id']]
+    def clock(c):
+        a,_,b=str(c).partition(':')
+        try: return int(a)*60+float(b) if b else float(a)
+        except ValueError: return None
+    def flush(poss):
+        nonlocal kept,total
+        # poss: (offense team, lineup at the end of it for each side, points by team)
+        off,on,pts=poss
+        total+=1
+        if len(on)!=2 or off not in on or any(len(v)!=5 for v in on.values()): return
+        kept+=1; games.add(cur_g)
+        for t_,five in on.items():
+            d=next(k for k in on if k!=t_)
+            u=units.setdefault(t_,{}).setdefault(five,[0,0,0,0])
+            u[0]+=pts.get(t_,0); u[1]+=pts.get(d,0); u[2+(t_!=off)]+=1
+    poss=None; key=None
+    for g_,per,clk,typ,txt,tid,a1,sp,sv,off,pn,h,a in zip(*cols):
+        if g_!=cur_g:
+            if poss: flush(poss)
+            poss=None; key=None; cur_g=g_
+            start=st.get(int(g_),{}); floor={int(h):set(start.get(int(h),())),int(a):set(start.get(int(a),()))}
+            last_p=None
+        now=clock(clk)
+        if per!=last_p: last_p=per; last=L if (per<=(2 if halves else 4)) else 300
+        if now is not None and now<=last:
+            for t_,s_ in floor.items():
+                if len(s_)==5:
+                    for x in s_: secs[(int(g_),x)]=secs.get((int(g_),x),0)+last-now
+            last=now
+        if typ=='Substitution':
+            if tid==tid and a1==a1 and int(tid) in floor:
+                if 'subbing in' in str(txt): floor[int(tid)].add(int(a1))
+                elif 'subbing out' in str(txt): floor[int(tid)].discard(int(a1))
+            continue
+        if pn!=pn or off!=off: continue
+        k=(g_,per,pn,off)
+        if k!=key:
+            if poss: flush(poss)
+            key=k; poss=[int(off),{},{}]
+        poss[1]={t_:tuple(sorted(s_)) for t_,s_ in floor.items()}
+        if sp==True and tid==tid: poss[2][int(tid)]=poss[2].get(int(tid),0)+int(sv)
+    if poss: flush(poss)
+    return units,secs,(kept,total,len(games))
+def build_extras(g, out, pbp_path, player_path, sched, m, X, fit, lt, lc, ix, q, through):
+    """Writes {g}-games.json (upcoming slate and a walk-forward record) and {g}-lineups.json (on/off and five-player units)."""
+    # upcoming games, next 8 days
+    end=str((pd.Timestamp(through)+pd.Timedelta(days=8)).date())
+    up=[]
+    for x in sched.drop_duplicates('game_id').to_dict('records'):
+        day=str(x['game_date'])[:10]
+        if not (through<day<=end) or x.get('status_type_completed')==True: continue
+        h,a=x.get('home_id'),x.get('away_id')
+        if pd.isna(h) or pd.isna(a) or int(h) not in ix or int(a) not in ix: continue
+        up.append([day,str(x.get('start_date')) if x.get('time_valid')!=False else '',ix[int(h)],ix[int(a)],int(x.get('neutral_site')==True)])
+    up.sort(key=lambda z:(z[0],z[1]))
+    # record: each of the last 14 days is predicted using only games played before that day
+    dates=m.date; rec=[]
+    days=sorted(dates.unique())[-14:]
+    for day in days:
+        tr=(dates<day).values; te=(dates==day).values
+        d=m[te][['game_id','team_id','opponent_team_id','team_home_away','poss','team_score','opponent_team_score']].copy()
+        d['pred']=X[te]@fit(tr,lt,lc)*d.poss/100
+        for _,gm in d.groupby('game_id'):
+            if len(gm)!=2: continue
+            gm=gm.sort_values('team_home_away',ascending=False)  # home row first
+            h,a=gm.iloc[0],gm.iloc[1]
+            rec.append([str(pd.Timestamp(day).date()),ix[int(h.team_id)],ix[int(a.team_id)],round(float(h.pred-a.pred),1),int(h.team_score),int(a.team_score)])
+    open(f'{out}/{g}-games.json','w').write(json.dumps(dict(up=up,rec=rec),separators=(',',':')))
+    # lineups
+    pb=pd.read_parquet(pbp_path,columns=['game_id','period_number','order_index','clock_display_value','type_text','text','team_id','athlete_id_1','scoring_play','score_value','offense_team_id','possession_number','home_team_id','away_team_id'])
+    bx=pd.read_parquet(player_path).drop_duplicates(['game_id','athlete_id'])
+    units,_,cov=build_lineups(pb,bx,g=='mens')
+    pix={(int(a_),int(b_)):k for k,(a_,b_) in enumerate(zip(q.athlete_id,q.team_id))}
+    res={}
+    for team,us in units.items():
+        if team not in ix: continue
+        tot=[0,0,0,0]; on={}; five=[]
+        for ids,v in us.items():
+            tot=[a_+b_ for a_,b_ in zip(tot,v)]
+            ks=[pix.get((a_,team)) for a_ in ids]
+            for k in ks:
+                if k is not None: on[k]=[a_+b_ for a_,b_ in zip(on.get(k,[0,0,0,0]),v)]
+            if None not in ks and v[2]+v[3]>=30: five.append(ks+v)
+        five.sort(key=lambda z:-(z[7]+z[8]))
+        res[ix[team]]=dict(t=tot,p=on,l=five[:10])
+    open(f'{out}/{g}-lineups.json','w').write(json.dumps(dict(cov=round(100*cov[0]/cov[1],1),teams=res),separators=(',',':')))
+    print(g,'extras: upcoming',len(up),'record games',len(rec),'winners',round(100*np.mean([(r_[3]>0)==(r_[4]>r_[5]) for r_ in rec]),1),'margin miss',round(float(np.mean([abs(r_[3]-(r_[4]-r_[5])) for r_ in rec])),1),'lineup cov',cov)
 for g in ['mens','womens']:
     s=pd.read_parquet(D+g+'_sched.parquet')
     a=pd.concat([s[[h+'_id',h+'_location',h+'_conference_id']].set_axis(['id','n','c'],axis=1) for h in ['home','away']]).dropna()
@@ -149,13 +246,18 @@ for g in ['mens','womens']:
     # 2ft cells, half court only
     sh['cell']=np.where(yy<=41,((yy+5)//2).astype(int)*25+np.minimum(x//2,24).astype(int),-1)
     def pack(df,key):
-        cells={}; zones={}
-        c=df[df.cell>=0].groupby([key,'cell']).made.agg(['size','sum'])
-        for (k_,cell),a_,mk in zip(c.index,c['size'],c['sum']): cells.setdefault(int(k_),[]).extend([int(cell),int(a_),int(mk)])
+        heat={}; zones={}
+        # ten chart zones, each stored as attempts,makes: rim, short, long two L/C/R, corner 3 L/R, above-break 3 L/C/R
+        ax=(df.coordinate_x_raw-25); yy_=df.coordinate_y_raw
+        d_=np.hypot(ax,yy_); mid=np.degrees(np.arctan2(ax.abs(),yy_))<30; left=ax<0
+        t3=df.shot_value==3
+        h=np.select([t3&(yy_<=8)&left,t3&(yy_<=8),t3&mid,t3&left,t3,d_<=4.5,d_<=12,mid,left],[5,6,8,7,9,0,1,3,2],4)
+        for (k_,hh),v_ in df.assign(h=h).groupby([key,'h']).made.agg(['size','sum']).iterrows():
+            a=heat.setdefault(int(k_),[0]*20); a[2*int(hh)]=int(v_['size']); a[2*int(hh)+1]=int(v_['sum'])
         z=df.groupby([key,'z']).made.agg(['size','sum'])
         for (k_,zz),a_,mk in zip(z.index,z['size'],z['sum']):
             v=zones.setdefault(int(k_),[0]*10); v[2*int(zz)]=int(a_); v[2*int(zz)+1]=int(mk)
-        return cells,zones
+        return heat,zones
     tc,tz=pack(sh,'tid'); dc,dz=pack(sh,'opp')
     ps=sh[sh.shooter_player_id.notna()].copy(); ps['pk']=ps.shooter_player_id.astype(int)*1000000+ps.tid
     pc,pz=pack(ps,'pk')
@@ -169,6 +271,8 @@ for g in ['mens','womens']:
     txt=lambda v:None if v is None or (isinstance(v,float) and not np.isfinite(v)) or v=='' else str(v)
     bio={(int(x.athlete_id),int(x.team_id)):x for x in ro.itertuples()}
     colors={int(x.team_id):txt(x.team_color) for x in ro.itertuples()}
+    hg=s[(s.neutral_site!=True)&s.venue_address_state.notna()&s.home_id.notna()]
+    state={int(k_):v_.mode().iat[0] for k_,v_ in hg.groupby('home_id').venue_address_state if len(v_.mode())}
     teams=[]
     for i,tid in enumerate(ids):
         if played[i]==0: continue
@@ -177,7 +281,7 @@ for g in ['mens','womens']:
         v50=[a_ for a_ in lg_ if isinstance(a_[1],int) and a_[1] in top50]
         teams.append(dict(i=i,n=tm.n[tid],c=CONF.get(tm.c[tid],'Other'),rk=rank[i],w=w,l=l,w50=sum(a_[3]>a_[4] for a_ in v50),l50=sum(a_[3]<a_[4] for a_ in v50),
           net=r(net[i]),o=r(mu+O[i]),d=r(mu-Df[i]),pace=r(pace[i]),sos=r(sos[i]),p25=r(100*vs25[i]),
-          fo=[r(f_.get(tid,np.nan)) for f_ in fo],fd=[r(f_.get(tid,np.nan)) for f_ in fd],g=lg_,sz=tz.get(tid),sc=tc.get(tid,[]),col=colors.get(tid),logo=logos.get(tid),dz=dz.get(tid),dc=dc.get(tid,[])))
+          fo=[r(f_.get(tid,np.nan)) for f_ in fo],fd=[r(f_.get(tid,np.nan)) for f_ in fd],g=lg_,sz=tz.get(tid),sc=tc.get(tid,[]),col=colors.get(tid),st=state.get(tid),logo=logos.get(tid),dz=dz.get(tid),dc=dc.get(tid,[])))
     pl=p.sort_values('game_date'); logmap={}
     for x in pl.itertuples():
         o=ix.get(x.opponent_team_id)
@@ -223,6 +327,7 @@ for g in ['mens','womens']:
     open(f'site/{g}.json','w').write(js)
     open(f'site/{g}-logs.json','w').write(json.dumps(logs_out,separators=(',',':')))
     open(f'site/{g}-box.json','w').write(json.dumps(box,separators=(',',':')))
+    build_extras(g,'site',D+g+'_pbp.parquet',D+g+'_player.parquet',s,m,X,fit,lt,lc,ix,q,str(t.game_date.max())[:10])
     open(f'site/{g}-bio.json','w').write(json.dumps(extra,separators=(',',':')))
     print('bio',sum(e[0] is not None for e in extra)/len(extra),sum(e[2] is not None for e in extra)/len(extra))
     print(g,meta,'lambda',lt,lc,len(js)/1e6)
