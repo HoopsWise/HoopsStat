@@ -108,6 +108,21 @@ def build_extras(g, out, pbp_path, player_path, sched, m, X, fit, lt, lc, ix, q,
             h,a=gm.iloc[0],gm.iloc[1]
             rec.append([str(pd.Timestamp(day).date()),ix[int(h.team_id)],ix[int(a.team_id)],round(float(h.pred-a.pred),1),int(h.team_score),int(a.team_score)])
     open(f'{out}/{g}-games.json','w').write(json.dumps(dict(up=up,rec=rec),separators=(',',':')))
+    # every team's full season schedule
+    boxed=set(m.game_id.astype(int)); txt=lambda v:'' if v is None or (isinstance(v,float) and v!=v) else str(v)
+    full={}
+    for x in sched.drop_duplicates('game_id').sort_values('start_date').to_dict('records'):
+        st={'STATUS_FINAL':1,'STATUS_POSTPONED':2,'STATUS_CANCELED':3,'STATUS_SUSPENDED':2}.get(x.get('status_type_name'),0)
+        day=str(x['game_date'])[:10]; tip=txt(x.get('start_date')) if x.get('time_valid')!=False else ''
+        sides=[('home','away',1),('away','home',-1)]
+        for me,them,loc in sides:
+            i=x.get(me+'_id'); o=x.get(them+'_id')
+            if pd.isna(i) or int(i) not in ix: continue
+            opp=ix[int(o)] if not pd.isna(o) and int(o) in ix else txt(x.get(them+'_location'))
+            score=[int(x[me+'_score']),int(x[them+'_score'])] if st==1 and not pd.isna(x.get(me+'_score')) else [None,None]
+            gid=int(x['game_id'])
+            full.setdefault(ix[int(i)],[]).append([day,tip,opp,0 if x.get('neutral_site')==True else loc,st,*score,gid if gid in boxed else 0,txt(x.get('broadcast'))])
+    open(f'{out}/{g}-schedule.json','w').write(json.dumps(full,separators=(',',':')))
     # lineups
     pb=pd.read_parquet(pbp_path,columns=['game_id','period_number','order_index','clock_display_value','type_text','text','team_id','athlete_id_1','scoring_play','score_value','offense_team_id','possession_number','home_team_id','away_team_id'])
     bx=pd.read_parquet(player_path).drop_duplicates(['game_id','athlete_id'])
